@@ -57,7 +57,10 @@ label input{position:absolute;opacity:0;width:1px;height:1px}
 #mc{width:100%;height:100%;image-rendering:pixelated;touch-action:none}
 .mapb{position:absolute;inset:auto 12px 16px;display:flex;gap:8px;z-index:3;justify-content:space-between;align-items:flex-end}
 .mapb .btn{box-shadow:0 3px 0 #0003}
-#nogps{position:absolute;inset:auto 12px 76px;z-index:3;background:var(--paper);border-radius:18px;padding:14px 16px}
+#ml{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#ml span{position:absolute;left:0;top:0;white-space:nowrap;font:500 13px/1.4 Mitr,Tahoma,sans-serif;background:var(--paper);border-radius:99px;padding:1px 9px;box-shadow:0 2px 0 #0003}#ml span.done{background:var(--leaf);color:#fff}
+.sims{display:grid;gap:8px}.osm{position:absolute;left:12px;top:84px;z-index:3;font-size:13px;color:#12291f;background:#fffdf6cc;border-radius:8px;padding:0 8px}.sim .osm{top:116px}.mapb .btn{max-width:220px;text-align:start}
+#nogps{position:absolute;inset:auto 12px 128px;z-index:3;background:var(--paper);border-radius:18px;padding:14px 16px}
 
 nav{position:absolute;inset:auto 0 0;height:82px;background:var(--deep);display:grid;grid-template-columns:1fr 1fr 74px 1fr 1fr;align-items:center;z-index:5;padding:0 6px}
 nav button,nav a{background:none;color:#cfe5d8;font:500 13px Mitr,Tahoma,sans-serif;padding:0;height:60px;display:grid;justify-items:center;align-content:center;gap:3px;text-decoration:none;border-radius:14px}
@@ -100,7 +103,7 @@ nav .c[aria-current=page]{background:var(--sun);color:#3a0318}
 #sheet input,#sheet select{font:16px "Noto Sans Thai Looped",Tahoma,sans-serif;min-height:46px;border:0;border-radius:14px;padding:0 14px;width:100%;background:#fff;color:var(--ink)}
 #sheet .btns{justify-content:center;margin-bottom:auto;padding-top:4px}
 #sheet .grid{width:100%;max-width:420px;margin-top:14px;color:var(--ink)}
-#toast{position:absolute;left:50%;top:120px;transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;padding:8px 16px;border-radius:14px;width:max-content;max-width:88%;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center}
+#toast{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;padding:8px 16px;border-radius:14px;width:max-content;max-width:88%;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center}
 #toast.on{opacity:1}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
 
@@ -122,7 +125,8 @@ aside{display:none;color:#fff}
  <h2>ส่องสัตว์จริง ได้ฝาแฝดพิกเซลกลับบ้าน</h2>
  <ul>
   <li><b>กล้องจริง</b><span>ชี้ไปที่สัตว์ กล้องจับขอบตัวให้ กดครั้งเดียวได้สติกเกอร์กับตัวพิกเซล</span></li>
-  <li><b>เล่นได้ทุกที่</b><span>แมวหน้าบ้านก็เก็บได้ แต่ตัวซิกเนเจอร์โผล่เฉพาะในเขาเขียว</span></li>
+  <li><b>เล่นได้ทุกที่</b><span>มีสัตว์ 20 ชนิดที่เจอได้เฉพาะนอกสวนสัตว์ในเกมนี้ บางตัวออกเฉพาะกลางคืน ส่วนซิกเนเจอร์ของสวนมีเฉพาะในเขาเขียว</span></li>
+  <li><b>เซเลบ ม.เกษตร</b><span>น้องออมสิน น้องแอ้น น้องเนีย และน้องคิ้วท์ โผล่เฉพาะในรั้วบางเขน</span></li>
   <li><b>เจอพร้อมกัน</b><span>คนที่อยู่ใกล้กันเห็นตัวพิกเซลบนแผนที่ชุดเดียวกัน เปลี่ยนทุก 10 นาที</span></li>
   <li><b>อยากอวด</b><span>ทุกตัวทำเป็นการ์ดขนาดสตอรี่ได้ โดยไม่ใส่พิกัดลงไป</span></li>
   <li><b>โหมดซ้อม</b><span>คนที่ไม่เปิดกล้องยังเดินเล่นบนแผนที่ได้ แต่ไม่ได้แต้มและตัวไม่เข้ากระเป๋า</span></li>
@@ -141,10 +145,11 @@ aside{display:none;color:#fff}
  </section>
 
  <section id="map" hidden>
-  <canvas id="mc" aria-label="แผนที่พิกเซลรอบตัวคุณ แตะตัวที่อยู่ใกล้เพื่อเปิดกล้อง"></canvas>
+  <canvas id="mc" tabindex="0" aria-label="แผนที่พิกเซลรอบตัวคุณ แตะตัวที่อยู่ใกล้เพื่อเปิดกล้อง"></canvas><div id="ml"></div>
   <div class="hud"><div class="chip">แต้มจริง<b id="pts2">0</b></div><span class="sp"></span><div class="chip" id="where2"></div></div>
   <div id="nogps" hidden><b>ยังไม่รู้ตำแหน่งของคุณ</b><p id="gpsmsg" class="mut">เปิดตำแหน่งเพื่อให้ตัวละครเดินตามคุณ</p><div class="btns"><button class="btn" id="gpsb">เปิดตำแหน่ง</button></div></div>
-  <div class="mapb"><button class="btn sun" id="ckb">เช็กอินที่นี่</button><button class="btn pk" id="simb">จำลองเขาเขียว</button></div>
+  <div class="mapb"><button class="btn sun" id="ckb">เช็กอินที่นี่</button><div class="sims"><button class="btn pk" id="simb">จำลองเขาเขียว</button><button class="btn pk" id="simk">จำลอง ม.เกษตร</button></div></div>
+  <a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">แผนที่จาก © OpenStreetMap</a>
  </section>
 
  <section class="page" id="bag" hidden></section>
@@ -170,6 +175,7 @@ aside{display:none;color:#fff}
 </main>
 
 <script src="shared.js"></script>
+<script src="places.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -177,33 +183,43 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fmt=n=>n.
 let tt;const toast=m=>{$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2800)};
 
 /* ---------- settings the team will tune ----------
-   ZOO: approximate centre and radius of the zoo. Survey on site before real use.
-   PINK: polygons [[lat,lon],...] of the pink zone. Empty until surveyed, so the x2 bonus is off in real play. */
-const ZOO={lat:13.2150,lon:101.0560,r:1700},PINK=[];
-const RANGE=45,SLOT=6e5,PER_BLOCK=5,REAL_PER_DAY=10;
+   DENS: chance that a 40 m block holds a creature in a 10 minute slot; HOME: same for the block you stand in. */
+const RANGE=45,SLOT=6e5,DENS=.17,HOME=.45,REAL_PER_DAY=10,CELEB=100;
 const KIND={cat:'แมว',dog:'หมา',bird:'นก',horse:'ม้า',sheep:'แกะ',cow:'วัว',elephant:'ช้าง',bear:'หมี',zebra:'ม้าลาย',giraffe:'ยีราฟ'};
-const MORE=['ฮิปโปแคระ','เพนกวิน','ฟลามิงโก','ชะนี','แรดขาว','สิงโตขาว','เสือ','จิงโจ้แดง','โคอาลา','นกแคสโซวารี','แมวน้ำ','ค่างห้าสี','คาปิบารา','กระรอก','สัตว์อื่น'];
+const MORE=[...new Set([...A.filter(a=>a.z!='ku'&&!['orange','calico','mcalico','blackcat','siamese','dog'].includes(a.id)).map(a=>a.n),'ฮิปโป','เสือ','สิงโต','กวาง','กระต่าย','สัตว์อื่น'])],CELEBS=A.filter(a=>a.z=='ku').map(a=>a.n);
 
 /* ---------- saved state: real play is stored, simulation lives in memory only ---------- */
 const today=()=>{const d=new Date;return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const fresh=()=>({v:1,pts:0,bag:[],pix:{},acc:[],fit:{},buddy:null,seen:[],got:[],coup:[],day:today(),blk:{},real:0,ck:[],zoo:0});
 let S=fresh(),sim=false,realS=null;
-try{const o=JSON.parse(localStorage.getItem('lhong-real')||'0');if(o&&o.v==1)S=Object.assign(S,o)}catch{}
+try{const o=JSON.parse(localStorage.getItem('lhong2-real')||'0');if(o&&o.v==1)S=Object.assign(S,o)}catch{}
 let seen=new Set(S.seen);
 function roll(){if(S.day!=today()){S.day=today();S.blk={};S.real=0;S.ck=[];S.zoo=0;S.got=[]}}roll();
-function save(){if(sim)return true;S.seen=[...seen].slice(-6000);S.got=S.got.slice(-300);try{localStorage.setItem('lhong-real',JSON.stringify(S));return true}catch{return false}}
+function save(){if(sim)return true;S.seen=[...seen].slice(-6000);S.got=S.got.slice(-300);try{localStorage.setItem('lhong2-real',JSON.stringify(S));return true}catch{return false}}
 const stay=()=>inZoo()?Math.min(2,1+Math.floor(S.zoo/36e5)*.2):1;
-const inPoly=(p,g)=>{let r=false;for(let i=0,j=g.length-1;i<g.length;j=i++){const[a,b]=g[i],[c,d]=g[j];if((b>p.lon)!=(d>p.lon)&&p.lat<(c-a)*(p.lon-b)/(d-b)+a)r=!r}return r};
-const mult=()=>stay()*(pos&&!sim&&PINK.some(g=>inPoly(pos,g))?2:1);
+const mult=()=>stay()*(cell&&zoneAt(...cell)=='pink'?2:1);
 
 /* ---------- position ---------- */
 let pos=null,watch=null,fast=false,lastFix=0,cell=null;const M=8;
-const dist=(a,b)=>Math.hypot((a.lat-b.lat)*110540,(a.lon-b.lon)*111320*Math.cos(a.lat*Math.PI/180));
-const inZoo=()=>sim||!!pos&&dist(ZOO,pos)<ZOO.r;
-const toCell=p=>{const c=Math.cos(Math.round(p.lat*10)/10*Math.PI/180);return[p.lon*111320*c/M,-p.lat*110540/M]};
+const COS=lat=>Math.cos((Math.floor(lat/4)*4+2)*Math.PI/180);/* one fixed scale per 4 degrees, so tiles never jump inside central Thailand */
+const toCell=p=>[p.lon*111320*COS(p.lat)/M,-p.lat*110540/M];
+
+/* ---------- real places: OpenStreetMap roads, water and buildings turned into 8 m tiles ---------- */
+const inPg=(x,y,g)=>{let q=false;for(let i=0,j=g.length-1;i<g.length;j=i++){const[a,b]=g[i],[c,d]=g[j];if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)q=!q}return q};
+const built={};
+function place(k){
+ if(built[k])return built[k];const P=PLACES[k],c=([lat,lon])=>toCell({lat,lon}),un=f=>{const o=[];let a=0,b=0;for(let i=0;i<f.length;i+=2){a+=f[i];b+=f[i+1];o.push(c([P.o[0]+a/1e5,P.o[1]+b/1e5]))}return o};
+ const g=new Map,poly=un(P.poly),fill=(l,v,test)=>{const xs=l.map(p=>p[0]),ys=l.map(p=>p[1]);for(let y=Math.floor(Math.min(...ys));y<=Math.max(...ys);y++)for(let x=Math.floor(Math.min(...xs));x<=Math.max(...xs);x++)if((!test||g.has(x+','+y))&&inPg(x+.5,y+.5,l))g.set(x+','+y,v)};
+ fill(poly,'g');if(P.pink){const q=P.pink.map(c);for(const[n]of g){const[x,y]=n.split(',').map(Number);if(inPg(x+.5,y+.5,q))g.set(n,'p')}}
+ const base=new Map(g);P.water.forEach(f=>fill(un(f),'w',1));P.bld.forEach(f=>fill(un(f),'b',1));
+ for(const f of P.road){const l=un(f);for(let i=1;i<l.length;i++){const[a,b]=l[i-1],[x,y]=l[i],n=Math.ceil(Math.hypot(x-a,y-b)*2)||1;for(let j=0;j<=n;j++){const q=Math.floor(a+(x-a)*j/n)+','+Math.floor(b+(y-b)*j/n);if(g.has(q))g.set(q,'r')}}}
+ return built[k]={k,g,base,spots:P.spots.map(([n,lat,lon,ids])=>{const[x,y]=c([lat,lon]);return{n,x,y,ids:ids||[]}})}}
+const at=(x,y)=>{const n=x+','+y;for(const k in PLACES)if(place(k).base.has(n))return k;return''};
+const zoneAt=(x,y)=>{const k=at(x,y);return k=='ku'?'ku':k=='zoo'?place(k).base.get(x+','+y)=='p'?'pink':'green':'city'};
+const area=()=>cell?at(...cell):'',inZoo=()=>area()=='zoo',tag=()=>({zoo:1,ku:2})[area()]||0;
 function fix(g){const p={lat:g.coords.latitude,lon:g.coords.longitude,acc:g.coords.accuracy};if(pos&&p.acc>120)return;
  const now=Date.now();if(lastFix&&inZoo())S.zoo+=Math.min(6e4,now-lastFix);lastFix=now;fast=(g.coords.speed||0)>7;pos=p;roll();moved()}
-function moved(){cell=toCell(pos).map(Math.floor);for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++)if(Math.hypot(x,y)<4.4)seen.add((cell[0]+x)+','+(cell[1]+y));$('nogps').hidden=true;hud();save()}
+function moved(){cell=toCell(pos).map(Math.floor);for(let y=-9;y<=9;y++)for(let x=-9;x<=9;x++)if(Math.hypot(x,y)<9.4)seen.add((cell[0]+x)+','+(cell[1]+y));$('nogps').hidden=true;hud();save()}
 function gps(){if(sim)return;if(!navigator.geolocation){$('gpsmsg').textContent='เบราว์เซอร์นี้ไม่มีระบบตำแหน่ง แต่กล้องยังใช้ได้';return}
  if(watch!=null)navigator.geolocation.clearWatch(watch);
  watch=navigator.geolocation.watchPosition(fix,e=>{if(!pos){$('nogps').hidden=false;$('gpsmsg').textContent=e.code==1?'คุณยังไม่ได้อนุญาตตำแหน่ง เปิดได้ที่การตั้งค่าเว็บไซต์ของเบราว์เซอร์':'หาตำแหน่งไม่เจอ ลองออกไปที่โล่งแล้วกดอีกครั้ง'}hud()},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}
@@ -211,18 +227,23 @@ $('gpsb').onclick=gps;
 
 /* ---------- pixel creatures: same place + same 10 minutes = same creature for everybody ---------- */
 const H=(...a)=>{let h=2166136261;for(const v of a){h=Math.imul(h^(v|0),16777619);h=Math.imul(h^(h>>>13),1540483477)}return((h^(h>>>15))>>>0)/4294967296};
-function kindAt(...k){if(H(...k,5)<.2)return{acc:Object.keys(ACC)[H(...k,6)*Object.keys(ACC).length|0]};
- const pool=[];for(const a of A)if((a.z!='city')==inZoo())for(let i=[8,5,4,2][a.r];i--;)pool.push(a.id);return{id:pool[H(...k,7)*pool.length|0]}}
+const NEAR=[.8,.7,.45,.15];/* beside its own enclosure an animal is likelier, but rare ones stay rare */
+function kindAt(x,y,...k){
+ if(H(...k,5)<ACC_ODDS)return{acc:Object.keys(ACC)[H(...k,6)*Object.keys(ACC).length|0]};
+ const z=x==null?'city':zoneAt(x,y);
+ if(z=='green'||z=='pink')for(const s of place('zoo').spots)if(s.ids.length&&Math.hypot(s.x-x,s.y-y)<(s.ids.length>3?16:9)){const id=s.ids[H(...k,9)*s.ids.length|0];if(H(...k,10)<NEAR[by[id].r])return{id};break}
+ return{id:rollId(z,H(...k,7),H(...k,8))}}
 const blockUsed=k=>S.blk[k]||0;
 function spawns(){
  if(fast)return[];const t=Math.floor(Date.now()/SLOT);
- if(!cell){const n=blockUsed('nogps');return n<PER_BLOCK?[{key:'n'+t+'_'+n,blk:'nogps',near:true,...kindAt(t,n,99)}]:[]}
+ if(!cell){const key='n'+t;return S.got.includes(key)?[]:[{key,blk:'nogps',near:true,...kindAt(null,0,t,99)}]}
  const B=5,cx=Math.floor(cell[0]/B),cy=Math.floor(cell[1]/B),out=[];
- for(let y=cy-4;y<=cy+4;y++)for(let x=cx-4;x<=cx+4;x++){const own=x==cx&&y==cy,blk=x+','+y,n=own?blockUsed(blk):0;
-  if(!own&&H(x,y,t)>.38||own&&n>=(sim?99:PER_BLOCK))continue;
+ for(let y=cy-4;y<=cy+4;y++)for(let x=cx-4;x<=cx+4;x++){const own=x==cx&&y==cy,blk=x+','+y,n=sim&&own?blockUsed(blk):0;
+  /* the first creature of the day is guaranteed; after that you have to walk */
+  if(H(x,y,t)>=(sim?own?1:.32:own?S.got.length?HOME:1:DENS))continue;
   const key=blk+'_'+t+'_'+n;if(S.got.includes(key))continue;
   const X=x*B+Math.floor(H(x,y,t,n,1)*B),Y=y*B+Math.floor(H(x,y,t,n,2)*B);
-  out.push({key,blk,x:X,y:Y,near:Math.hypot(X-cell[0],Y-cell[1])*M<=RANGE,...kindAt(x,y,t,n)})}
+  out.push({key,blk,x:X,y:Y,near:Math.hypot(X-cell[0],Y-cell[1])*M<=RANGE,...kindAt(X,Y,x,y,t,n)})}
  return out}
 const label=s=>s.acc?ACC[s.acc].n:by[s.id].n,art=s=>s.acc?accSprite(s.acc):sprite(s.id);
 
@@ -350,33 +371,33 @@ function catchReal(c,d,ok,why=''){
  roll();const g0=d.k?KIND[d.k]:'';
  const calc=()=>{if(!ok)return[0,why];if(S.real>=REAL_PER_DAY&&!sim)return[0,`วันนี้ได้แต้มจากสัตว์จริงครบ ${REAL_PER_DAY} ตัวแล้ว`];
   const old=S.bag.some(b=>b.k==d.k&&b.p>0),g=Math.round((old?10:50)*(inZoo()?2:1)*mult());return[g,(old?'เคยเจอชนิดนี้แล้ว 10':'ชนิดใหม่ 50')+(inZoo()?', ในเขาเขียว x2':'')+(stay()>1?`, อยู่นาน x${stay().toFixed(1)}`:'')]};
- const[p,t]=calc(),opts=[...new Set([g0,...Object.values(KIND),...MORE].filter(Boolean))];
+ const[p,t]=calc(),opts=[...new Set([g0,...(area()=='ku'&&(d.k=='dog'||d.k=='cat'||!ok)?CELEBS:[]),...Object.values(KIND),...MORE].filter(Boolean))];
  sheet(`<div class="duo"><img alt="สติกเกอร์" src="${s.u}"><canvas class="px"></canvas></div><h2>${g0?'ได้'+g0+'มาแล้ว':'ได้สติกเกอร์แล้ว'}</h2>${p?`<div class="num">+${p} แต้ม</div>`:''}<p>${t}</p>
  <div class="form"><label for="nm">ตั้งชื่อ</label><input id="nm" type="text" maxlength="16" placeholder="เช่น ส้มจี๊ด"><label for="kd">เป็นตัวอะไร</label><select id="kd">${opts.map(o=>`<option>${o}</option>`).join('')}</select></div>
  <div class="btns"><button class="btn sun" id="keep">เก็บเข้ากระเป๋า</button><button class="btn dk" id="again">ถ่ายใหม่</button></div>`);
  const im=img(s.x),cv=$('sheet').querySelector('canvas'),dr=()=>put(cv,im);im.complete&&im.width?dr():im.onload=dr;
  $('again').onclick=close;
- $('keep').onclick=()=>{const kd=$('kd').value,n=$('nm').value.trim()||kd,b={i:Date.now().toString(36),n,kd,k:ok?d.k:null,p,u:s.u,x:s.x,t:Date.now(),z:inZoo()?1:0,c:cell?[...cell]:null};
-  S.bag.unshift(b);S.pts+=p;if(p)S.real++;if(!S.buddy)S.buddy={r:b.i};
-  if(!save()){S.bag.shift();S.pts-=p;if(p)S.real--;return toast('ที่เก็บในเครื่องเต็ม ลบสติกเกอร์เก่าก่อน')}
-  close();detail(b)}}
+ $('keep').onclick=()=>{const kd=$('kd').value,n=$('nm').value.trim()||kd,star=p&&CELEBS.includes(kd)&&!S.bag.some(b=>b.kd==kd&&b.p>0),p0=p,b={i:Date.now().toString(36),n,kd,k:ok?d.k:null,p:p0+(star?CELEB:0),u:s.u,x:s.x,t:Date.now(),z:tag(),c:cell?[...cell]:null};
+  S.bag.unshift(b);S.pts+=b.p;if(p)S.real++;if(!S.buddy)S.buddy={r:b.i};
+  if(!save()){S.bag.shift();S.pts-=b.p;if(p)S.real--;return toast('ที่เก็บในเครื่องเต็ม ลบสติกเกอร์เก่าก่อน')}
+  close();detail(b);if(star)toast(`เจอเซเลบตัวจริง โบนัส +${CELEB} แต้ม`)}}
 function winPix(){
  const s=E.s,z=mult();roll();S.got.push(s.key);S.blk[s.blk]=blockUsed(s.blk)+1;let g,why,first;
  if(s.acc){first=!S.acc.includes(s.acc);if(first)S.acc.push(s.acc);g=first?20:10;why=first?'ของใหม่ ไปแต่งตัวได้ในกระเป๋า':'มีอยู่แล้ว เปลี่ยนเป็นแต้ม'}
  else{const a=by[s.id];first=!S.pix[a.id];S.pix[a.id]=(S.pix[a.id]||0)+1;g=Math.round(RAR[a.r].p*z*(first?1:.3));why=a.f;if(!S.buddy)S.buddy={x:a.id}}
  S.pts+=g;save();
  sheet(`<div class="duo"><canvas class="px solo"></canvas></div><h2>${label(s)}</h2><div class="num">+${g} แต้ม</div><p>${why}</p><div class="btns"><button class="btn sun" id="ok">เล่นต่อ</button>${s.id?'<button class="btn dk" id="sh">ทำการ์ดแชร์</button>':''}</div>`,s.id&&by[s.id].z=='pink'?'pk':'');
- put($('sheet').querySelector('canvas'),art(s));$('ok').onclick=close;if(s.id)$('sh').onclick=()=>share({n:by[s.id].n,kd:RAR[by[s.id].r].n,z:inZoo(),pix:sprite(s.id,S.fit[s.id])})}
+ put($('sheet').querySelector('canvas'),art(s));$('ok').onclick=close;if(s.id)$('sh').onclick=()=>share({n:by[s.id].n,kd:RAR[by[s.id].r].n,z:tag(),pix:sprite(s.id,S.fit[s.id])})}
 
 /* ---------- share card, 9:16. Never carries coordinates ---------- */
 async function share(o){
  try{await document.fonts.load('600 100px Mitr','หลง')}catch{}
  const c=mk(1080,1920),g=c.getContext('2d'),load=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=u});
- g.fillStyle=o.z?'#b81f5c':'#0d5b3e';g.fillRect(0,0,1080,1920);g.fillStyle=o.z?'#ff8fb8':'#9ed8e4';g.fillRect(70,300,940,1050);g.fillStyle=o.z?'#f5b6c8':'#8fce78';g.fillRect(70,1080,940,270);
+ g.fillStyle=o.z==1?'#b81f5c':'#0d5b3e';g.fillRect(0,0,1080,1920);g.fillStyle=o.z==1?'#ff8fb8':'#9ed8e4';g.fillRect(70,300,940,1050);g.fillStyle=o.z==1?'#f5b6c8':'#8fce78';g.fillRect(70,1080,940,270);
  g.strokeStyle='#ffd23f';g.lineWidth=20;for(const[x,y,p,q]of[[130,360,1,1],[950,360,-1,1],[130,1290,1,-1],[950,1290,-1,-1]]){g.beginPath();g.moveTo(x+p*130,y);g.lineTo(x,y);g.lineTo(x,y+q*130);g.stroke()}
  if(o.u){const i=await load(o.u),k=Math.min(620/i.width,720/i.height);g.drawImage(i,150,1230-i.height*k,i.width*k,i.height*k);const x=await load(o.x);g.imageSmoothingEnabled=false;g.drawImage(x,680,1230-304,272,304)}
  else{g.imageSmoothingEnabled=false;g.drawImage(o.pix,540-340,1240-760,680,760)}
- g.fillStyle='#fff';g.textAlign='center';g.font='600 120px Mitr,Tahoma';g.fillText('หลงเขียว',540,215);g.font='600 110px Mitr,Tahoma';g.fillText(o.n,540,1530,940);g.font='500 52px Mitr,Tahoma';g.fillText(o.kd+(o.z?(sim?' (ภาพจำลอง)':' เจอในเขาเขียว'):' เจอระหว่างทาง'),540,1625,940);
+ g.fillStyle='#fff';g.textAlign='center';g.font='600 120px Mitr,Tahoma';g.fillText('หลงเขียว',540,215);g.font='600 110px Mitr,Tahoma';g.fillText(o.n,540,1530,940);g.font='500 52px Mitr,Tahoma';g.fillText(o.kd+(sim?' (ภาพจำลอง)':[' เจอระหว่างทาง',' เจอในเขาเขียว',' เจอที่ ม.เกษตร'][o.z|0]),540,1625,940);
  const b=await new Promise(r=>c.toBlob(r,'image/png')),f=new File([b],'lhongkhiao.png',{type:'image/png'});
  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name=='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lhongkhiao.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('บันทึกการ์ดลงเครื่องแล้ว')}
@@ -386,15 +407,15 @@ const paint=r=>r.querySelectorAll('canvas[data-s]').forEach(c=>put(c,c.dataset.a
 const cnt=z=>A.filter(a=>a.z==z&&S.pix[a.id]).length;
 function bag(){
  $('bag').innerHTML=`<h2>กระเป๋า</h2><p>${sim?'ของในโหมดจำลองจะหายเมื่อออก':'สัตว์จริง '+S.bag.length+' ตัว พิกเซล '+Object.keys(S.pix).length+' จาก '+A.length+' ชนิด'}</p><div class="sethead"><h3>สัตว์จริงที่คุณเจอ</h3></div>`+
- (S.bag.length?`<div class="grid big">${S.bag.map(b=>`<button class="card ${b.z?'pk':'ct'}" data-b="${esc(b.i)}"><img alt="" src="${esc(b.u)}"><b>${esc(b.n)}</b>${esc(b.kd)}${b.p?'':', ยังไม่ได้แต้ม'}</button>`).join('')}</div>`:'<div class="empty">ยังไม่มีสัตว์จริงในกระเป๋า<br><button class="btn" id="tocam">เปิดกล้องหาตัวแรก</button></div>')+
- [['pink','พิกเซลโซนชมพู','pk'],['green','พิกเซลโซนเขียว',''],['city','พิกเซลนอกเขาเขียว','ct']].map(([z,n,k])=>`<div class="sethead"><h3>${n}</h3><span>${cnt(z)}/6</span></div><div class="grid">${A.filter(a=>a.z==z).map(a=>{const c=S.pix[a.id];return`<button class="card ${k} ${c?'':'no'}" data-x="${a.id}" ${c?'':'disabled'}><canvas class="px" data-s="${a.id}"></canvas><b>${c?a.n:'ยังไม่เจอ'}</b>${RAR[a.r].n}${c>1?' x'+c:''}</button>`}).join('')}</div>`).join('');
+ (S.bag.length?`<div class="grid big">${S.bag.map(b=>`<button class="card ${b.z==1?'pk':'ct'}" data-b="${esc(b.i)}"><img alt="" src="${esc(b.u)}"><b>${esc(b.n)}</b>${esc(b.kd)}${b.p?'':', ยังไม่ได้แต้ม'}</button>`).join('')}</div>`:'<div class="empty">ยังไม่มีสัตว์จริงในกระเป๋า<br><button class="btn" id="tocam">เปิดกล้องหาตัวแรก</button></div>')+
+ SETS.map(([z,n,k])=>`<div class="sethead"><h3>พิกเซล ${n}</h3><span>${cnt(z)}/${total(z)}</span></div><div class="grid">${A.filter(a=>a.z==z).map(a=>{const c=S.pix[a.id];return`<button class="card ${k} ${c?'':'no'}" data-x="${a.id}" ${c?'':'disabled'}><canvas class="px" data-s="${a.id}"></canvas><b>${c?a.n:'ยังไม่เจอ'}</b>${RAR[a.r].n}${c>1?' x'+c:''}</button>`}).join('')}</div>`).join('');
  paint($('bag'));const t=$('tocam');if(t)t.onclick=()=>show('cam');
  $('bag').querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>detail(S.bag.find(b=>b.i==e.dataset.b)));
  $('bag').querySelectorAll('[data-x]').forEach(e=>e.onclick=()=>dress(e.dataset.x))}
 function detail(b){
  const on=S.buddy&&S.buddy.r==b.i;let sure=false;
  sheet(`<div class="duo"><img alt="สติกเกอร์" src="${esc(b.u)}"><canvas class="px"></canvas></div><h2></h2><p>${esc(b.kd)}, ${new Date(b.t).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})}</p>
- <div class="btns"><button class="btn sun" id="sh">ทำการ์ดแชร์</button><button class="btn pk" id="bd" ${on?'disabled':''}>${on?'กำลังเดินด้วยกัน':'พาเดินไปด้วย'}</button><button class="btn dk" id="rm">ลบ</button><button class="btn dk" id="ok">ปิด</button></div>`,b.z?'pk':'');
+ <div class="btns"><button class="btn sun" id="sh">ทำการ์ดแชร์</button><button class="btn pk" id="bd" ${on?'disabled':''}>${on?'กำลังเดินด้วยกัน':'พาเดินไปด้วย'}</button><button class="btn dk" id="rm">ลบ</button><button class="btn dk" id="ok">ปิด</button></div>`,b.z==1?'pk':'');
  $('sheet').querySelector('h2').textContent=b.n;const im=img(b.x),cv=$('sheet').querySelector('canvas'),dr=()=>put(cv,im);im.complete&&im.width?dr():im.onload=dr;
  $('ok').onclick=()=>{close();if(cur=='bag')bag()};$('sh').onclick=()=>share({n:b.n,kd:b.kd,z:b.z,u:b.u,x:b.x});$('bd').onclick=()=>{S.buddy={r:b.i};save();detail(b)};
  $('rm').onclick=()=>{if(!sure){sure=true;$('rm').textContent='แตะอีกครั้งเพื่อลบถาวร';return}S.bag=S.bag.filter(q=>q!=b);if(S.buddy?.r==b.i)S.buddy=null;save();close();if(cur=='bag')bag()}}
@@ -403,11 +424,11 @@ function dress(id){
  sheet(`<div class="duo"><canvas class="px solo" data-s="${id}"></canvas></div><h2>${by[id].n}</h2><p>${by[id].f}</p><div class="grid">${Object.entries(ACC).map(([i,a])=>{const o=S.acc.includes(i);return`<button class="card ${o?'':'no'} ${f[a.s]==i?'sel':''}" data-ac="${i}" ${o?'':'disabled'}><canvas class="px" data-s="${i}" data-a="1"></canvas><b>${o?a.n:'ยังไม่เจอ'}</b></button>`}).join('')}</div>
  <div class="btns"><button class="btn sun" id="sh">ทำการ์ดแชร์</button><button class="btn pk" id="bd" ${on?'disabled':''}>${on?'กำลังเดินด้วยกัน':'พาเดินไปด้วย'}</button><button class="btn dk" id="ok">ปิด</button></div>`,by[id].z=='pink'?'pk':'');
  paint($('sheet'));$('sheet').querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{const i=b.dataset.ac,s=ACC[i].s,g=S.fit[id]={...f};if(g[s]==i)delete g[s];else g[s]=i;save();dress(id)});
- $('bd').onclick=()=>{S.buddy={x:id};save();dress(id)};$('sh').onclick=()=>share({n:by[id].n,kd:RAR[by[id].r].n,z:by[id].z!='city',pix:sprite(id,S.fit[id])});$('ok').onclick=()=>{close();if(cur=='bag')bag()}}
+ $('bd').onclick=()=>{S.buddy={x:id};save();dress(id)};$('sh').onclick=()=>share({n:by[id].n,kd:RAR[by[id].r].n,z:{city:0,ku:2}[by[id].z]??1,pix:sprite(id,S.fit[id])});$('ok').onclick=()=>{close();if(cur=='bag')bag()}}
 
 /* ---------- rewards ---------- */
 function rew(){
- const sets=[{id:'setpink',n:'พิกเซลโซนชมพูครบ 6 ตัว',d:'รับของว่างฟรีที่ร้านในโซน',k:'pk',v:cnt('pink'),m:6},{id:'setall',n:'พิกเซลในเขาเขียวครบ 12 ตัว',d:'รับตุ๊กตารุ่นพิเศษ',k:'',v:cnt('pink')+cnt('green'),m:12}];
+ const sets=[{id:'setpink',n:'พิกเซลโซนชมพูครบ 6 ชนิด',d:'รับของว่างฟรีที่ร้านในโซน',k:'pk',v:Math.min(6,cnt('pink')),m:6},{id:'setall',n:'พิกเซลในเขาเขียวครบ 12 ชนิด',d:'รับตุ๊กตารุ่นพิเศษ',k:'',v:Math.min(12,cnt('pink')+cnt('green')),m:12}];
  $('rew').innerHTML=`<h2>รางวัล</h2><div class="wallet">${sim?'แต้มจำลอง แลกไม่ได้':'แต้มจริงของคุณ'}<div class="num">${fmt(S.pts)}</div></div>`+
  (S.coup.length?`<div class="sethead"><h3>คูปองของฉัน</h3></div>`+S.coup.map(c=>`<div class="tick"><div>${esc(c.n)}<br><small>ตัวอย่าง ยังใช้ที่ร้านไม่ได้</small></div><span class="num">${esc(c.k)}</span></div>`).join(''):'')+
  `<div class="sethead"><h3>แลกด้วยแต้ม</h3></div>`+REW.map(r=>`<div class="rw ${r.k||''}"><div><h3>${r.n}</h3><p>${r.d}</p></div><button data-r="${r.id}" ${sim||S.pts<r.c?'disabled':''}>${fmt(r.c)} แต้ม</button></div>`).join('')+
@@ -420,9 +441,16 @@ function rew(){
 const mc=$('mc'),mg=mc.getContext('2d');let cw=0,ch=0,cx=null,cy=null,spots=[],spT=0,hits=[];
 const roM=new ResizeObserver(()=>{cw=mc.width=Math.ceil(mc.clientWidth/2);ch=mc.height=Math.ceil(mc.clientHeight/2);mg.imageSmoothingEnabled=false});roM.observe(mc);
 const mod=(a,b)=>((a%b)+b)%b;
-function land(x,y){const z=inZoo(),bx=Math.floor(x/7),by2=Math.floor(y/9),o=mod(x+y,2),pk=z&&H(Math.floor(x/21),Math.floor(y/18),3)<.5;
- if(!mod(x,7)||!mod(y,9))return['path'];const p=H(bx,by2,8);if(p<.16&&mod(x,7)>1&&mod(x,7)<6&&mod(y,9)>2&&mod(y,9)<7)return['w'+o];
- const r=H(x,y,4);return[(pk?'p':'g')+o,r<.3?(pk?(r<.15?'tp':'tp2'):(r<.15?'tg':'tg2')):!z&&r>.95?'h0':0]}
+tiles.b0=house(9,'#f3ead8','#d98a72','#f3ead8');tiles.b1=house(15,'#e9efe6','#4f9b78','#e9efe6');
+function land(x,y){const o=mod(x+y,2),r=H(x,y,4),k=at(x,y);
+ if(k){const p=place(k),q=p.g.get(x+','+y),b=p.base.get(x+','+y);if(q=='r')return[k=='ku'?'road':'path'];if(q=='w')return['w'+o];if(q=='b')return['c'+o,k=='ku'?'b1':'b0'];
+  return[(b=='p'?'p':'g')+o,r<(k=='ku'?.2:.32)&&!(k=='zoo'&&p.spots.some(s=>s.ids.length&&Math.hypot(s.x-x-.5,s.y-y-.5)<2))?(b=='p'?(r<.15?'tp':'tp2'):(r<.12?'tg':'tg2')):0]}
+ const bx=Math.floor(x/7),by2=Math.floor(y/9);if(!mod(x,7)||!mod(y,9))return['path'];const p=H(bx,by2,8);if(p<.16&&mod(x,7)>1&&mod(x,7)<6&&mod(y,9)>2&&mod(y,9)<7)return['w'+o];
+ return['g'+o,r<.3?(r<.15?'tg':'tg2'):r>.95?'h0':0]}
+/* names of real places: DOM text over the pixel canvas */
+let lbK='';
+function names(X,Y){const k=area();if(k!=lbK){lbK=k;$('ml').innerHTML=k?place(k).spots.map(s=>`<span>${esc(s.n)}</span>`).join(''):''}
+ if(k)place(k).spots.forEach((s,i)=>{const e=$('ml').children[i],a=X(s.x,s.y)*2,b=Y(s.x,s.y)*2,v=a>-60&&a<cw*2+60&&b>60&&b<ch*2-20;e.style.display=v?'':'none';if(v){e.style.transform=`translate(${a}px,${b+8}px) translateX(-50%)`;e.className=S.ck.includes(s.n)?'done':''}})}
 function drawMap(t){
  if(!cw)return;mg.fillStyle='#d6ecea';mg.fillRect(0,0,cw,ch);if(!cell)return;
  if(t-spT>1500){spots=spawns();spT=t}
@@ -432,6 +460,8 @@ function drawMap(t){
  for(let y=y0-R;y<=y0+R;y++)for(let x=x0-R;x<=x0+R;x++){const a=X(x,y),b=Y(x,y);if(a<-26||a>cw+26||b<-16||b>ch+44)continue;
   if(!seen.has(x+','+y)){th.push([x+y+.4,()=>mg.drawImage(fog,a-17,b-13)]);continue}
   const[q,p]=land(x,y);mg.drawImage(tiles[q],a-12,b-6);if(p){const T=tiles[p],nr=x+y>cx+cy&&x+y<cx+cy+5&&Math.abs(x-y-cx+cy)<2;th.push([x+y,()=>{mg.globalAlpha=nr?.4:1;mg.drawImage(T,a-12,b-T.height+(p[0]=='t'?5:6));mg.globalAlpha=1}])}}
+ names(X,Y);
+ if(inZoo())for(const s of place('zoo').spots)s.ids.slice(0,3).forEach((id,i)=>{const x=s.x+(i-(Math.min(3,s.ids.length)-1)/2)*2.2,y=s.y-(i-(Math.min(3,s.ids.length)-1)/2)*2.2,a=X(x,y),b=Y(x,y);if(a<-30||a>cw+30||b<-10||b>ch+40||!seen.has(Math.floor(x)+','+Math.floor(y)))return;th.push([x+y+.2,()=>{blob(mg,a,b+1,17,8,'#b98d5a');blob(mg,a,b,15,7,id=='penguin'||id=='flamingo'||id=='croc'?'#6fcbe4':'#d9c58f');mg.globalAlpha=.55;mg.drawImage(sprite(id),a-12,b-24,25,28);mg.globalAlpha=1}])});
  const pin=(a,b,c,im)=>{blob(mg,a,b,3,1,'#00000050');mg.fillStyle=c;mg.fillRect(a-1,b-10,3,10);blob(mg,a,b-22,14,13,c);blob(mg,a,b-22,12,11,'#ffffff');mg.drawImage(im,a-11,b-34,22,24)};
  for(const b of S.bag)if(b.c&&b.x){const i=img(b.x);if(i.width)th.push([b.c[0]+b.c[1]+.45,()=>pin(X(...b.c),Y(...b.c),'#2f6fe0',i)])}
  for(const s of spots){if(S.got.includes(s.key))continue;const a=X(s.x,s.y),b=Y(s.x,s.y),c=s.acc?'#ffd23f':RAR[by[s.id].r].c,j=still?0:Math.round(Math.abs(Math.sin(t/380+s.x))*3);hits.push([a,b-16,s]);
@@ -441,17 +471,22 @@ function drawMap(t){
  th.push([cell[0]+cell[1]+.6,()=>{blob(mg,hx,hy,8,3,'#00000040');mg.drawImage(hero,hx-8,hy-25)}]);
  th.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]())}
 mc.onpointerdown=e=>{const r=mc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*cw,y=(e.clientY-r.top)/r.height*ch;let h=null,b=22;for(const q of hits){const d=Math.hypot(q[0]-x,q[1]-y);if(d<b){b=d;h=q[2]}}
- if(!h)return;if(!h.near)return toast(`เดินเข้าไปใกล้อีกราว ${Math.round(Math.hypot(h.x-cell[0],h.y-cell[1])*M-RANGE)} เมตร`);show('cam');meet(h)};
+ if(!h){if(sim){const a=(x*1-cw/2+(cx-cy)*12)/12,b=(y-ch/2+(cx+cy)*6)/6;goal=[Math.round((a+b)/2),Math.round((b-a)/2)]}return}if(!h.near)return toast(`เดินเข้าไปใกล้อีกราว ${Math.round(Math.hypot(h.x-cell[0],h.y-cell[1])*M-RANGE)} เมตร`);show('cam');meet(h)};
 const ckKey=()=>Math.floor(cell[0]/25)+','+Math.floor(cell[1]/25);
-$('ckb').onclick=()=>{if(!cell)return toast('เปิดตำแหน่งก่อนจึงเช็กอินได้');roll();const k=ckKey();if(S.ck.includes(k))return toast('วันนี้เช็กอินแถวนี้แล้ว เดินไปอีกสัก 200 เมตร');const g=Math.round((inZoo()?40:10)*mult());S.ck.push(k);S.pts+=g;save();hud();toast(`เช็กอินแล้ว +${g} แต้ม`)};
+const spotNear=()=>{const k=area();return k?place(k).spots.map(s=>[Math.hypot(s.x-cell[0]-.5,s.y-cell[1]-.5),s.n]).filter(q=>q[0]<=5&&!S.ck.includes(q[1])).sort((a,b)=>a[0]-b[0])[0]?.[1]:null};
+const ckBase=n=>!n?10:inZoo()?40:20;
+$('ckb').onclick=()=>{if(!cell)return toast('เปิดตำแหน่งก่อนจึงเช็กอินได้');roll();const n=spotNear(),k=n||ckKey();if(S.ck.includes(k))return toast(area()?'เดินไปที่ป้ายชื่อถัดไปเพื่อเช็กอิน':'วันนี้เช็กอินแถวนี้แล้ว เดินไปอีกสัก 200 เมตร');const g=Math.round(ckBase(n)*mult());S.ck.push(k);S.pts+=g;save();hud();toast(`เช็กอิน${n?' '+n:''}แล้ว +${g} แต้ม`)};
 
 /* ---------- simulation for presenting away from the zoo ---------- */
-function setSim(v){sim=v;if(v){realS=[S,seen,pos,cell];S=fresh();seen=new Set;pos={lat:ZOO.lat,lon:ZOO.lon,acc:5};moved()}else{[S,seen,pos,cell]=realS;gps();$('nogps').hidden=!!pos}
- cx=null;spots=[];spT=0;E=null;skip.clear();$('simbar').hidden=!v;$('app').classList.toggle('sim',v);$('simb').hidden=v;hud();if(cur=='bag')bag();if(cur=='rew')rew();toast(v?'จำลองว่าคุณอยู่กลางเขาเขียว':'กลับมาเล่นจริงแล้ว')}
-$('simb').onclick=()=>setSim(true);$('simbar').onclick=()=>setSim(false);
+const SIMS={zoo:[13.21625,101.05590,'เขาเขียว'],ku:[13.84745,100.56960,'ม.เกษตร']};let goal=null;
+const llOf=(x,y,lat)=>({lat:-(y+.5)*M/110540,lon:(x+.5)*M/(111320*COS(lat)),acc:5});
+setInterval(()=>{if(!sim||!goal||cur!='map')return;const[x,y]=cell,a=goal[0]-x,b=goal[1]-y;if(!a&&!b){goal=null;return}pos=llOf(x+Math.sign(a),y+Math.sign(b),pos.lat);moved()},140);
+function setSim(v){goal=null;if(v&&!sim)realS=[S,seen,pos,cell];sim=v;if(v){const q=SIMS[v];S=fresh();seen=new Set;pos={lat:q[0],lon:q[1],acc:5};moved();$('simbar').textContent=`จำลองว่าอยู่${q[2]} ไม่ได้แต้มจริง แตะเพื่อออก`}else{[S,seen,pos,cell]=realS;gps();$('nogps').hidden=!!pos}
+ cx=null;spots=[];spT=0;E=null;skip.clear();$('simbar').hidden=!v;$('app').classList.toggle('sim',!!v);hud();if(cur=='bag')bag();if(cur=='rew')rew();toast(v?`จำลองอยู่${SIMS[v][2]} แตะแผนที่เพื่อเดิน`:'กลับมาเล่นจริงแล้ว')}
+$('simb').onclick=()=>setSim('zoo');$('simk').onclick=()=>setSim('ku');$('simbar').onclick=()=>setSim(false);
 
 /* ---------- shell ---------- */
-function hud(){for(const i of['pts','pts2'])$(i).textContent=fmt(S.pts);const n=inZoo(),h=n?`ในเขาเขียว<b>x${stay().toFixed(1)}</b>`:pos?'นอกเขาเขียว<b>ทั่วไป</b>':'ตำแหน่ง<b>ยังไม่เปิด</b>';$('where').innerHTML=$('where2').innerHTML=h;$('pts').parentNode.firstChild.data=$('pts2').parentNode.firstChild.data=sim?'แต้มจำลอง':'แต้มจริง'}
+function hud(){for(const i of['pts','pts2'])$(i).textContent=fmt(S.pts);const k=area(),h=k=='zoo'?`${zoneAt(...cell)=='pink'?'โซนชมพู':'โซนเขียว'}<b>x${mult().toFixed(1)}</b>`:k=='ku'?'ม.เกษตร<b>ตามหาเซเลบ</b>':pos?'นอกเขาเขียว<b>ทั่วไป</b>':'ตำแหน่ง<b>ยังไม่เปิด</b>',n=cell?spotNear():null;$('ckb').textContent=n?'เช็กอิน '+n:'เช็กอินที่นี่';$('where').innerHTML=$('where2').innerHTML=h;$('pts').parentNode.firstChild.data=$('pts2').parentNode.firstChild.data=sim?'แต้มจำลอง':'แต้มจริง'}
 function show(p){cur=p;for(const q of['cam','map','bag','rew'])$(q).hidden=q!=p;document.querySelectorAll('nav [data-p]').forEach(b=>b.dataset.p==p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('sheet').hidden=true;E=null;
  if(p=='cam'){openCam();loadModels()}else closeCam();if(p=='bag')bag();if(p=='rew')rew();if(p=='map'){$('nogps').hidden=!!pos;spT=0}hud()}
 document.querySelectorAll('nav [data-p]').forEach(b=>b.onclick=()=>show(b.dataset.p));
