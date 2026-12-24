@@ -141,7 +141,7 @@ aside{display:none;color:#fff}
   <div class="hud"><div class="chip">แต้มจริง<b id="pts">0</b></div><span class="sp"></span><div class="chip" id="where"></div></div>
   <div id="nocam" hidden><h2 id="nch">เปิดกล้องไม่ได้</h2><p id="ncp"></p><button class="btn sun" id="retry">ลองเปิดกล้องอีกครั้ง</button></div>
   <div id="tip"><span id="tipt"></span></div>
-  <div class="shoot"><label class="btn">เลือกรูป<input type="file" id="file" accept="image/*"></label><button id="shut" aria-label="กดชัตเตอร์"></button><button class="btn" id="manual">ไม่รู้จักตัวนี้?</button></div>
+  <div class="shoot"><label class="btn">เลือกรูป<input type="file" id="file" accept="image/*"></label><button id="shut" aria-label="กดชัตเตอร์"></button><button class="btn" id="manual">บันทึกสัตว์จริง</button></div>
  </section>
 
  <section id="map" hidden>
@@ -174,8 +174,8 @@ aside{display:none;color:#fff}
  <div id="toast" role="status"></div>
 </main>
 
-<script src="shared.js"></script>
-<script src="places.js"></script>
+<script src="shared.js?v=2"></script>
+<script src="places.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -217,7 +217,8 @@ function place(k){
 const at=(x,y)=>{const n=x+','+y;for(const k in PLACES)if(place(k).base.has(n))return k;return''};
 const zoneAt=(x,y)=>{const k=at(x,y);return k=='ku'?'ku':k=='zoo'?place(k).base.get(x+','+y)=='p'?'pink':'green':'city'};
 const area=()=>cell?at(...cell):'',inZoo=()=>area()=='zoo',tag=()=>({zoo:1,ku:2})[area()]||0;
-function fix(g){const p={lat:g.coords.latitude,lon:g.coords.longitude,acc:g.coords.accuracy};if(pos&&p.acc>120)return;
+function fix(g){const p={lat:g.coords.latitude,lon:g.coords.longitude,acc:g.coords.accuracy};if(p.acc>120&&pos)return;
+ if(sim){realS[2]=p;realS[3]=toCell(p).map(Math.floor);return}/* real GPS must never move the simulated player */
  const now=Date.now();if(lastFix&&inZoo())S.zoo+=Math.min(6e4,now-lastFix);lastFix=now;fast=(g.coords.speed||0)>7;pos=p;roll();moved()}
 function moved(){cell=toCell(pos).map(Math.floor);for(let y=-9;y<=9;y++)for(let x=-9;x<=9;x++)if(Math.hypot(x,y)<9.4)seen.add((cell[0]+x)+','+(cell[1]+y));$('nogps').hidden=true;hud();save()}
 function gps(){if(sim)return;if(!navigator.geolocation){$('gpsmsg').textContent='เบราว์เซอร์นี้ไม่มีระบบตำแหน่ง แต่กล้องยังใช้ได้';return}
@@ -227,7 +228,7 @@ $('gpsb').onclick=gps;
 
 /* ---------- pixel creatures: same place + same 10 minutes = same creature for everybody ---------- */
 const H=(...a)=>{let h=2166136261;for(const v of a){h=Math.imul(h^(v|0),16777619);h=Math.imul(h^(h>>>13),1540483477)}return((h^(h>>>15))>>>0)/4294967296};
-const NEAR=[.8,.7,.45,.15];/* beside its own enclosure an animal is likelier, but rare ones stay rare */
+const NEAR=[.8,.7,.45,.2];/* beside its own enclosure an animal is likelier, but rare ones stay rare */
 function kindAt(x,y,...k){
  if(H(...k,5)<ACC_ODDS)return{acc:Object.keys(ACC)[H(...k,6)*Object.keys(ACC).length|0]};
  const z=x==null?'city':zoneAt(x,y);
@@ -299,9 +300,9 @@ function sticker(c,d){
  for(let y=0;y<Hh;y+=2)for(let x=0;x<W;x+=2)if(p[(y*W+x)*4+3]>100){if(x<a)a=x;if(x>e)e=x;if(y<b)b=y;if(y>f)f=y}
  const w=Math.max(8,e-a+2),h=Math.max(8,f-b+2),cut=mk(w,h),cg=cut.getContext('2d');cg.drawImage(m,-a,-b);const mm=mk(w,h);mm.getContext('2d').drawImage(cut,0,0);cg.globalCompositeOperation='source-in';cg.drawImage(c,-a,-b);
  const k=170/Math.max(w,h),sw=Math.round(w*k),sh=Math.round(h*k),s=mk(sw+16,sh+16),g=s.getContext('2d');g.imageSmoothingQuality='high';ring(g,mm,8,8,sw,sh,6,'#ffffff');g.drawImage(cut,8,8,sw,sh);
- const j=30/Math.max(w,h),x=mk(34,38),q=x.getContext('2d',{willReadFrequently:true}),tw=Math.max(4,Math.round(w*j)),th=Math.max(4,Math.round(h*j)),ox=17-(tw>>1),oy=36-th;q.imageSmoothingQuality='high';q.drawImage(cut,ox,oy,tw,th);
- const D=q.getImageData(0,0,34,38),o=D.data,al=[];for(let i=0;i<o.length;i+=4){const v=o[i+3]>110;al.push(v);if(v){const l=(o[i]+o[i+1]+o[i+2])/3;for(let n=0;n<3;n++)o[i+n]=Math.max(0,Math.min(255,Math.round(((l+(o[i+n]-l)*1.35)*1.05)/32)*32));o[i+3]=255}else o[i+3]=0}
- for(let i=0;i<al.length;i++)if(!al[i]){const X=i%34;if((X&&al[i-1])||(X<33&&al[i+1])||al[i-34]||al[i+34]){o[i*4]=29;o[i*4+1]=26;o[i*4+2]=38;o[i*4+3]=255}}
+ const j=45/Math.max(w,h),x=mk(51,57),q=x.getContext('2d',{willReadFrequently:true}),tw=Math.max(4,Math.round(w*j)),th=Math.max(4,Math.round(h*j)),ox=25-(tw>>1),oy=54-th;q.imageSmoothingQuality='high';q.drawImage(cut,ox,oy,tw,th);
+ const D=q.getImageData(0,0,51,57),o=D.data,al=[];for(let i=0;i<o.length;i+=4){const v=o[i+3]>110;al.push(v);if(v){const l=(o[i]+o[i+1]+o[i+2])/3;for(let n=0;n<3;n++)o[i+n]=Math.max(0,Math.min(255,Math.round(((l+(o[i+n]-l)*1.4)*1.05)/22)*22));o[i+3]=255}else o[i+3]=0}
+ for(let i=0;i<al.length;i++)if(!al[i]){const X=i%51;if((X&&al[i-1])||(X<50&&al[i+1])||al[i-51]||al[i+51]){o[i*4]=29;o[i*4+1]=26;o[i*4+2]=38;o[i*4+3]=255}}
  q.putImageData(D,0,0);return{u:s.toDataURL('image/webp',.86),x:x.toDataURL()}}
 const imgs={};const img=u=>{if(!imgs[u]){imgs[u]=new Image;imgs[u].src=u}return imgs[u]};
 
@@ -355,7 +356,7 @@ $('shut').onclick=()=>{
  if(!camOn)return toast('กล้องยังไม่เปิด เลือกรูปจากเครื่องแทนได้');
  grab(vid,vid.videoWidth,vid.videoHeight);let d=null;try{d=detect(fr)}catch{}
  if(!d||!d.k)d=D&&D.k?D:null;
- if(!d)return toast(mState=='ok'?'ยังไม่เห็นสัตว์ในภาพ ถ้ามีจริงกด “ไม่รู้จักตัวนี้?”':'ตาวิเศษยังไม่พร้อม รอสักครู่');
+ if(!d)return toast(mState=='ok'?'ยังไม่เห็นสัตว์ในภาพ ถ้ามีจริงกด “บันทึกสัตว์จริง”':'ตาวิเศษยังไม่พร้อม รอสักครู่');
  catchReal(fr,d,true)};
 const middle=c=>({cx:c.width/2,cy:c.height*.44,x:c.width*.12,y:c.height*.14,w:c.width*.76,h:c.height*.6});
 $('manual').onclick=()=>{if(!camOn)return toast('กล้องยังไม่เปิด เลือกรูปจากเครื่องแทนได้');grab(vid,vid.videoWidth,vid.videoHeight);catchReal(fr,middle(fr),false,'ตัวนี้แอปยังตรวจเองไม่ได้ เก็บเป็นสติกเกอร์ได้แต่ยังไม่ได้แต้ม')};
@@ -439,10 +440,12 @@ function rew(){
 
 /* ---------- pixel map that follows GPS: 1 tile = 8 metres, scenery is invented ---------- */
 const mc=$('mc'),mg=mc.getContext('2d');let cw=0,ch=0,cx=null,cy=null,spots=[],spT=0,hits=[];
-const roM=new ResizeObserver(()=>{cw=mc.width=Math.ceil(mc.clientWidth/2);ch=mc.height=Math.ceil(mc.clientHeight/2);mg.imageSmoothingEnabled=false});roM.observe(mc);
+const roM=new ResizeObserver(()=>{cw=Math.ceil(mc.clientWidth/2);ch=Math.ceil(mc.clientHeight/2);mc.width=cw*2;mc.height=ch*2;mg.setTransform(2,0,0,2,0,0);mg.imageSmoothingEnabled=false});roM.observe(mc);
 const mod=(a,b)=>((a%b)+b)%b;
-tiles.b0=house(9,'#f3ead8','#d98a72','#f3ead8');tiles.b1=house(15,'#e9efe6','#4f9b78','#e9efe6');
-function land(x,y){const o=mod(x+y,2),r=H(x,y,4),k=at(x,y);
+tiles.b0=house(12,'#f3ead8','#d98a72','#7db0c6',1);tiles.b1=house(16,'#eef1e8','#4f9b78','#7fb4cc',1);
+/* the ground never changes, so each tile is worked out once */
+const landM=new Map,land=(x,y)=>{const k=x+','+y;let v=landM.get(k);if(!v){if(landM.size>2e4)landM.clear();landM.set(k,v=land0(x,y))}return v};
+function land0(x,y){const o=mod(x+y,2),r=H(x,y,4),k=at(x,y);
  if(k){const p=place(k),q=p.g.get(x+','+y),b=p.base.get(x+','+y);if(q=='r')return[k=='ku'?'road':'path'];if(q=='w')return['w'+o];if(q=='b')return['c'+o,k=='ku'?'b1':'b0'];
   return[(b=='p'?'p':'g')+o,r<(k=='ku'?.2:.32)&&!(k=='zoo'&&p.spots.some(s=>s.ids.length&&Math.hypot(s.x-x-.5,s.y-y-.5)<2))?(b=='p'?(r<.15?'tp':'tp2'):(r<.12?'tg':'tg2')):0]}
  const bx=Math.floor(x/7),by2=Math.floor(y/9);if(!mod(x,7)||!mod(y,9))return['path'];const p=H(bx,by2,8);if(p<.16&&mod(x,7)>1&&mod(x,7)<6&&mod(y,9)>2&&mod(y,9)<7)return['w'+o];
@@ -455,23 +458,26 @@ function drawMap(t){
  if(!cw)return;mg.fillStyle='#d6ecea';mg.fillRect(0,0,cw,ch);if(!cell)return;
  if(t-spT>1500){spots=spawns();spT=t}
  if(cx==null||Math.hypot(cell[0]-cx,cell[1]-cy)>40){cx=cell[0];cy=cell[1]}cx+=(cell[0]-cx)*.06;cy+=(cell[1]-cy)*.06;
- const ox=(cx-cy)*12,oy=(cx+cy)*6,X=(x,y)=>Math.round((x-y)*12-ox+cw/2),Y=(x,y)=>Math.round((x+y)*6-oy+ch/2),th=[];hits=[];
+ const ox=(cx-cy)*12,oy=(cx+cy)*6,X=(x,y)=>Math.round(((x-y)*12-ox+cw/2)*2)/2,Y=(x,y)=>Math.round(((x+y)*6-oy+ch/2)*2)/2,th=[];hits=[];
  const R=Math.ceil((cw/24+ch/12)/1.6)+3,x0=Math.round(cx),y0=Math.round(cy);
  for(let y=y0-R;y<=y0+R;y++)for(let x=x0-R;x<=x0+R;x++){const a=X(x,y),b=Y(x,y);if(a<-26||a>cw+26||b<-16||b>ch+44)continue;
-  if(!seen.has(x+','+y)){th.push([x+y+.4,()=>mg.drawImage(fog,a-17,b-13)]);continue}
-  const[q,p]=land(x,y);mg.drawImage(tiles[q],a-12,b-6);if(p){const T=tiles[p],nr=x+y>cx+cy&&x+y<cx+cy+5&&Math.abs(x-y-cx+cy)<2;th.push([x+y,()=>{mg.globalAlpha=nr?.4:1;mg.drawImage(T,a-12,b-T.height+(p[0]=='t'?5:6));mg.globalAlpha=1}])}}
+  if(!seen.has(x+','+y)){th.push([x+y+.4,()=>bl(mg,fog,a-17,b-13)]);continue}
+  const[q,p]=land(x,y);bl(mg,tileAt(q[0]=='w'?'w'+((+q[1]+(still?0:t/900|0))&1):q,x,y),a-12,b-6);if(p){const T=tiles[p],nr=x+y>cx+cy&&x+y<cx+cy+5&&Math.abs(x-y-cx+cy)<2;th.push([x+y,()=>{mg.globalAlpha=nr?.4:1;bl(mg,T,a-12,b-T.lh+(p[0]=='t'?5:6));mg.globalAlpha=1}])}}
  names(X,Y);
- if(inZoo())for(const s of place('zoo').spots)s.ids.slice(0,3).forEach((id,i)=>{const x=s.x+(i-(Math.min(3,s.ids.length)-1)/2)*2.2,y=s.y-(i-(Math.min(3,s.ids.length)-1)/2)*2.2,a=X(x,y),b=Y(x,y);if(a<-30||a>cw+30||b<-10||b>ch+40||!seen.has(Math.floor(x)+','+Math.floor(y)))return;th.push([x+y+.2,()=>{blob(mg,a,b+1,17,8,'#b98d5a');blob(mg,a,b,15,7,id=='penguin'||id=='flamingo'||id=='croc'?'#6fcbe4':'#d9c58f');mg.globalAlpha=.55;mg.drawImage(sprite(id),a-12,b-24,25,28);mg.globalAlpha=1}])});
+ if(inZoo())for(const s of place('zoo').spots)s.ids.slice(0,3).forEach((id,i)=>{const x=s.x+(i-(Math.min(3,s.ids.length)-1)/2)*2.2,y=s.y-(i-(Math.min(3,s.ids.length)-1)/2)*2.2,a=X(x,y),b=Y(x,y);if(a<-30||a>cw+30||b<-10||b>ch+40||!seen.has(Math.floor(x)+','+Math.floor(y)))return;th.push([x+y+.2,()=>{pad(mg,a,b,id=='penguin'||id=='flamingo'||id=='croc');mg.globalAlpha=.55;mg.drawImage(sprite(id),a-12,b-24,25,28);mg.globalAlpha=1}])});
  const pin=(a,b,c,im)=>{blob(mg,a,b,3,1,'#00000050');mg.fillStyle=c;mg.fillRect(a-1,b-10,3,10);blob(mg,a,b-22,14,13,c);blob(mg,a,b-22,12,11,'#ffffff');mg.drawImage(im,a-11,b-34,22,24)};
  for(const b of S.bag)if(b.c&&b.x){const i=img(b.x);if(i.width)th.push([b.c[0]+b.c[1]+.45,()=>pin(X(...b.c),Y(...b.c),'#2f6fe0',i)])}
  for(const s of spots){if(S.got.includes(s.key))continue;const a=X(s.x,s.y),b=Y(s.x,s.y),c=s.acc?'#ffd23f':RAR[by[s.id].r].c,j=still?0:Math.round(Math.abs(Math.sin(t/380+s.x))*3);hits.push([a,b-16,s]);
-  th.push([s.x+s.y+.5,()=>{blob(mg,a,b,11,5,'#ffffff');blob(mg,a,b,9,4,c);if(s.near)mg.drawImage(art(s),a-17,b-36-j);else{mg.fillStyle=c;mg.fillRect(a-6,b-22-j,12,16);mg.fillStyle='#fff';mg.fillRect(a-2,b-19-j,5,2);mg.fillRect(a+1,b-17-j,2,3);mg.fillRect(a-1,b-14-j,2,2);mg.fillRect(a-1,b-10-j,2,2)}}])}
- const hx=X(...cell),hy=Y(...cell);let bd=null;if(S.buddy){if(S.buddy.x)bd=sprite(S.buddy.x,S.fit[S.buddy.x]);else{const b=S.bag.find(b=>b.i==S.buddy.r);if(b&&img(b.x).width)bd=img(b.x)}}
- if(bd)th.push([cell[0]+cell[1]+.55,()=>mg.drawImage(bd,hx-31,hy-35)]);
- th.push([cell[0]+cell[1]+.6,()=>{blob(mg,hx,hy,8,3,'#00000040');mg.drawImage(hero,hx-8,hy-25)}]);
+  th.push([s.x+s.y+.5,()=>{blob(mg,a,b,11,5,'#ffffff');blob(mg,a,b,9,4,c);if(s.near)chr(mg,art(s),a-17,b-36-j);else{mg.fillStyle=c;mg.fillRect(a-6,b-22-j,12,16);mg.fillStyle='#fff';mg.fillRect(a-2,b-19-j,5,2);mg.fillRect(a+1,b-17-j,2,3);mg.fillRect(a-1,b-14-j,2,2);mg.fillRect(a-1,b-10-j,2,2)}}])}
+ const hx=X(...cell),hy=Y(...cell);if(goal){const a=X(...goal),b=Y(...goal);th.push([goal[0]+goal[1]+.3,()=>{blob(mg,a,b,8,3.5,'#ffffff');blob(mg,a,b,6,2.5,'#d81f6a')}])}let bd=null;if(S.buddy){if(S.buddy.x)bd=sprite(S.buddy.x,S.fit[S.buddy.x]);else{const b=S.bag.find(b=>b.i==S.buddy.r);if(b&&img(b.x).width)bd=img(b.x)}}
+ if(bd)th.push([cell[0]+cell[1]+.55,()=>chr(mg,bd,hx-31,hy-35)]);
+ th.push([cell[0]+cell[1]+.6,()=>{blob(mg,hx,hy,8,3,'#00000040');bl(mg,hero,hx-8,hy-25-(goal&&!still?Math.round(Math.abs(Math.sin(t/80))*4)/2:0))}]);
  th.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]())}
-mc.onpointerdown=e=>{const r=mc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*cw,y=(e.clientY-r.top)/r.height*ch;let h=null,b=22;for(const q of hits){const d=Math.hypot(q[0]-x,q[1]-y);if(d<b){b=d;h=q[2]}}
- if(!h){if(sim){const a=(x*1-cw/2+(cx-cy)*12)/12,b=(y-ch/2+(cx+cy)*6)/6;goal=[Math.round((a+b)/2),Math.round((b-a)/2)]}return}if(!h.near)return toast(`เดินเข้าไปใกล้อีกราว ${Math.round(Math.hypot(h.x-cell[0],h.y-cell[1])*M-RANGE)} เมตร`);show('cam');meet(h)};
+let tapAt=null;mc.onpointerdown=e=>{tapAt=e.isPrimary?[e.clientX,e.clientY]:null};mc.onpointercancel=()=>tapAt=null;
+mc.onpointerup=e=>{if(!cell||!tapAt||Math.hypot(e.clientX-tapAt[0],e.clientY-tapAt[1])>14)return;tapAt=null;const r=mc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*cw,y=(e.clientY-r.top)/r.height*ch;let h=null,b=22;for(const q of hits){const d=Math.hypot(q[0]-x,q[1]-y);if(d<b){b=d;h=q[2]}}
+ /* in the simulation a tap means: walk there and stop. Tapping yourself stops at once */
+ if(sim&&!(h&&h.near)){const a=(x-cw/2)/12+cx-cy,b=(y-ch/2)/6+cx+cy;goal=h?[h.x,h.y]:[Math.round((a+b)/2),Math.round((b-a)/2)];if(goal[0]==cell[0]&&goal[1]==cell[1])goal=null;return}
+ if(!h)return;if(!h.near)return toast(`เดินเข้าไปใกล้อีกราว ${Math.round(Math.hypot(h.x-cell[0],h.y-cell[1])*M-RANGE)} เมตร`);show('cam');meet(h)};
 const ckKey=()=>Math.floor(cell[0]/25)+','+Math.floor(cell[1]/25);
 const spotNear=()=>{const k=area();return k?place(k).spots.map(s=>[Math.hypot(s.x-cell[0]-.5,s.y-cell[1]-.5),s.n]).filter(q=>q[0]<=5&&!S.ck.includes(q[1])).sort((a,b)=>a[0]-b[0])[0]?.[1]:null};
 const ckBase=n=>!n?10:inZoo()?40:20;
@@ -487,13 +493,13 @@ $('simb').onclick=()=>setSim('zoo');$('simk').onclick=()=>setSim('ku');$('simbar
 
 /* ---------- shell ---------- */
 function hud(){for(const i of['pts','pts2'])$(i).textContent=fmt(S.pts);const k=area(),h=k=='zoo'?`${zoneAt(...cell)=='pink'?'โซนชมพู':'โซนเขียว'}<b>x${mult().toFixed(1)}</b>`:k=='ku'?'ม.เกษตร<b>ตามหาเซเลบ</b>':pos?'นอกเขาเขียว<b>ทั่วไป</b>':'ตำแหน่ง<b>ยังไม่เปิด</b>',n=cell?spotNear():null;$('ckb').textContent=n?'เช็กอิน '+n:'เช็กอินที่นี่';$('where').innerHTML=$('where2').innerHTML=h;$('pts').parentNode.firstChild.data=$('pts2').parentNode.firstChild.data=sim?'แต้มจำลอง':'แต้มจริง'}
-function show(p){cur=p;for(const q of['cam','map','bag','rew'])$(q).hidden=q!=p;document.querySelectorAll('nav [data-p]').forEach(b=>b.dataset.p==p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('sheet').hidden=true;E=null;
+function show(p){cur=p;goal=null;for(const q of['cam','map','bag','rew'])$(q).hidden=q!=p;document.querySelectorAll('nav [data-p]').forEach(b=>b.dataset.p==p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('sheet').hidden=true;E=null;
  if(p=='cam'){openCam();loadModels()}else closeCam();if(p=='bag')bag();if(p=='rew')rew();if(p=='map'){$('nogps').hidden=!!pos;spT=0}hud()}
 document.querySelectorAll('nav [data-p]').forEach(b=>b.onclick=()=>show(b.dataset.p));
 $('go').onclick=()=>{$('start').hidden=true;motion();gps();show('cam')};
 setInterval(()=>{if($('start').hidden&&$('sheet').hidden)lookFor()},2500);
-function poster(){const c=$('hero'),w=c.width=Math.ceil(c.clientWidth/4),h=c.height=Math.ceil(c.clientHeight/4);if(!w)return;const g=c.getContext('2d'),z=Math.round(h*.55);g.fillStyle='#aee0ea';g.fillRect(0,0,w,h);blob(g,w*.82|0,h*.18|0,6,6,'#fff6cf');for(let i=0;i<5;i++)blob(g,i*w/4|0,z,w/5|0,13+i*5%8,'#7cc4a0');for(let i=0;i<7;i++)blob(g,i*w/6|0,z+5,w/8|0,8+i*3%5,'#4da36c');g.fillStyle='#8fce78';g.fillRect(0,z+8,w,h);
- g.imageSmoothingEnabled=false;const m=w>>1,b=Math.round(h*.86);g.drawImage(sprite('koala',{head:'straw'}),m-50,b-42);g.drawImage(sprite('orange'),m+17,b-42);g.drawImage(sprite('hippo'),m-17,b-36);
+function poster(){const c=$('hero'),w=Math.ceil(c.clientWidth/4),h=Math.ceil(c.clientHeight/4);if(!w)return;c.width=w*2;c.height=h*2;const g=c.getContext('2d'),z=Math.round(h*.55);g.scale(2,2);g.fillStyle='#aee0ea';g.fillRect(0,0,w,h);blob(g,w*.82|0,h*.18|0,6,6,'#fff6cf');for(let i=0;i<5;i++)blob(g,i*w/4|0,z,w/5|0,13+i*5%8,'#7cc4a0');for(let i=0;i<7;i++)blob(g,i*w/6|0,z+5,w/8|0,8+i*3%5,'#4da36c');g.fillStyle='#8fce78';g.fillRect(0,z+8,w,h);
+ g.imageSmoothingEnabled=false;const m=w>>1,b=Math.round(h*.86);chr(g,sprite('koala',{head:'straw'}),m-50,b-42);chr(g,sprite('orange'),m+17,b-42);chr(g,sprite('hippo'),m-17,b-36);
  g.fillStyle='#ffd23f';for(const[x,y,p,q]of[[m-22,b-42,1,1],[m+21,b-42,-1,1],[m-22,b+5,1,-1],[m+21,b+5,-1,-1]]){g.fillRect(p>0?x:x-9,q>0?y:y-1,10,2);g.fillRect(p>0?x:x-1,q>0?y:y-9,2,10)}}
 const roP=new ResizeObserver(poster);roP.observe($('hero'));
 hud();requestAnimationFrame(tick);
