@@ -130,6 +130,7 @@ input[type=text]{font:16px "Noto Sans Thai Looped",Tahoma,sans-serif;min-height:
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<script src="i18n.js?v=3"></script>
 </head>
 <body>
 <aside id="pitch" aria-label="แนวคิดของโปรเจกต์">
@@ -144,13 +145,14 @@ input[type=text]{font:16px "Noto Sans Thai Looped",Tahoma,sans-serif;min-height:
   <li><b>เข้าโซนชมพู</b><span>แต้มทุกอย่างในโซนชมพูคูณ 2 และคูปองร้านค้าใช้ได้เฉพาะโซนนี้</span></li>
   <li><b>อยากกลับมาอีก</b><span>แต้มแลกส่วนลดค่าเข้าครั้งถัดไป และคอลเลกชันที่ยังไม่ครบ</span></li>
  </ul>
- <h2>ฟีเจอร์เดิมไปอยู่ตรงไหน</h2>
+ <h2>ฟีเจอร์แผนที่อยู่ตรงไหน</h2>
  <ul>
-  <li><b>เส้นทางสั้นสุด</b><span>ปุ่ม “พากลับ” นำทางไปประตู คู่กับปุ่ม “พาหลง” ที่พาไปจุดที่ยังไม่เคยไป</span></li>
+  <li><b>เส้นทางและทริป</b><span>อยู่ในหน้าทริปของโหมดหลัก จัดตามคนที่มาด้วย มีทางตรงและทางชวนหลง</span></li>
   <li><b>ติดตามตำแหน่ง</b><span>ใช้หาสัตว์และเช็กอิน ตัวอย่างนี้แตะแผนที่แทนการเดินจริง</span></li>
   <li><b>Check point</b><span>กลายเป็นจุดเช็กอินเก็บแต้ม</span></li>
-  <li><b>ทำต่อในรุ่นจริง</b><span>แผนที่ออฟไลน์ หลายภาษา Street View และแผนเที่ยวส่วนตัว เช่น เลือกเส้นทางรถเข็น</span></li>
+  <li><b>ออฟไลน์และภาษา</b><span>เก็บเกมกับแผนที่ไว้ในเครื่อง และเลือกไทย อังกฤษ หรือจีนได้</span></li>
  </ul>
+ <div class="btns"><a class="btn" href="index.html#trip">เปิดหน้าทริป</a></div>
  <small>ต้นแบบสำหรับเสนอไอเดีย ผังวาดใหม่โดยอ้างอิงแผนที่ทางการของสวนสัตว์ ระยะทางจึงไม่ตรงสัดส่วนจริง แต้มและของรางวัลเป็นตัวอย่าง ยังไม่ใช่ข้อตกลงกับสวนสัตว์</small>
 </aside>
 
@@ -189,8 +191,8 @@ input[type=text]{font:16px "Noto Sans Thai Looped",Tahoma,sans-serif;min-height:
  <div id="toast" role="status"></div>
 </main>
 
-<script src="shared.js?v=2"></script>
-<script src="zoomap.js?v=2"></script>
+<script src="shared.js?v=3"></script>
+<script src="zoomap.js?v=3"></script>
 <script>
 {
 const $=i=>document.getElementById(i), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -224,7 +226,7 @@ const save=()=>{S.seen[S.place]=[...seen];try{localStorage.setItem('lhong2-demo'
 let tt;const toast=m=>{$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2600)};
 const stay=()=>S.place=='zoo'?Math.min(2,1+Math.floor(S.min/60)*.2):1;
 const mult=()=>stay()*(zoneOf(S.x,S.y)=='pink'?2:1);
-const fmt=n=>n.toLocaleString('th-TH');
+const fmt=n=>n.toLocaleString(LOC);
 
 /* ---------- spawns ---------- */
 let sp=[];const pick=a=>a[Math.random()*a.length|0];
